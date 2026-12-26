@@ -1,0 +1,20 @@
+# Secrets
+.env
+.env.txt
+
+# Elasticsearch certificates
+elasticsearch/certs/
+*.p12
+*.key
+*.pem
+
+# Backups and generated logs
+*.bak
+*.log
+!sample-logs/access.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

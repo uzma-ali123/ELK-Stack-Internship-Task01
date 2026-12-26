@@ -1,0 +1,12 @@
+
+filebeat.inputs:
+  - type: filestream
+    id: web-access-logs
+    enabled: true
+    paths:
+      - /logs/access.log
+
+output.logstash:
+  hosts: ["logstash:5044"]
+
+logging.level: info

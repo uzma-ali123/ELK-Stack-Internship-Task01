@@ -1,0 +1,73 @@
+﻿services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
+    container_name: elk-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=true
+      - xpack.security.http.ssl.enabled=true
+      - xpack.security.http.ssl.keystore.path=certs/elastic-certificates.p12
+      - xpack.security.http.ssl.truststore.path=certs/elastic-certificates.p12
+      - xpack.security.transport.ssl.enabled=true
+      - xpack.security.transport.ssl.keystore.path=certs/elastic-certificates.p12
+      - xpack.security.transport.ssl.truststore.path=certs/elastic-certificates.p12
+      - xpack.security.transport.ssl.verification_mode=certificate
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+      - ./elasticsearch/certs:/usr/share/elasticsearch/config/certs:ro
+    mem_limit: 3g
+    restart: unless-stopped
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.6.0
+    container_name: elk-kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=https://elasticsearch:9200
+      - ELASTICSEARCH_USERNAME=kibana_system
+      - ELASTICSEARCH_PASSWORD=kibana1
+      - ELASTICSEARCH_SSL_VERIFICATIONMODE=none
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=elk-lab-saved-objects-key-2026-secure-123456
+      - XPACK_SECURITY_ENCRYPTIONKEY=elk-lab-security-key-2026-secure-123456
+      - XPACK_REPORTING_ENCRYPTIONKEY=elk-lab-reporting-key-2026-secure-123456
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+    mem_limit: 2g
+    restart: unless-stopped
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:9.6.0
+    container_name: elk-logstash
+    volumes:
+      - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
+    ports:
+      - "5044:5044"
+    environment:
+     - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+     - LS_JAVA_OPTS=-Xms512m -Xmx512m
+    depends_on:
+      - elasticsearch
+    mem_limit: 768m
+    restart: unless-stopped
+
+  
+  
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:9.6.0
+    container_name: elk-filebeat
+    user: root
+    command: ["sh", "-c", "cp /tmp/filebeat.yml /usr/share/filebeat/filebeat.yml && chmod 600 /usr/share/filebeat/filebeat.yml && exec filebeat -e"]
+    volumes:
+      - ./filebeat/filebeat.yml:/tmp/filebeat.yml:ro
+      - ./sample-logs:/logs:ro
+    depends_on:
+      - logstash
+    mem_limit: 256m
+    restart: unless-stopped
+
+volumes:
+  elasticsearch_data:
