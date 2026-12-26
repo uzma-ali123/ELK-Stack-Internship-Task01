@@ -2,7 +2,7 @@ ELK Stack - Centralized Log Monitoring Project
 
 
 
-NCCS Cybersecurity Internship | Task 01: Explore the ELK Stack
+ Task 01: Explore the ELK Stack
 
 
 
@@ -440,9 +440,6 @@ These concepts are valuable for Security Operations Center (SOC) monitoring and 
 
 16\. Author
 
-
-
-Internship: NCCS Cybersecurity Internship
 
 
 
